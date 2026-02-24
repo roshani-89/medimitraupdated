@@ -52,6 +52,7 @@ router.post('/register', async (req, res) => {
 
     res.status(201).json({ message: 'User registered successfully', token, user: { id: user._id, name, email, role } });
   } catch (error) {
+    console.error('❌ Registration error:', error);
     res.status(500).json({ message: 'Server error', error: error.message });
   }
 });
@@ -84,6 +85,7 @@ router.post('/login', async (req, res) => {
 
     res.json({ message: 'Login successful', token, user: { id: user._id, name: user.name, email, role: user.role } });
   } catch (error) {
+    console.error('❌ Login error:', error);
     res.status(500).json({ message: 'Server error', error: error.message });
   }
 });
@@ -215,7 +217,7 @@ router.get('/admin/stats', auth, async (req, res) => {
     const totalUsers = await User.countDocuments({ role: 'User' });
     const totalAdmins = await User.countDocuments({ role: 'Admin' });
     const totalOrders = await Order.countDocuments();
-    const completedOrders = await Order.countDocuments({ status: 'completed' });
+    const completedOrders = await Order.countDocuments({ status: 'Delivered' });
     const totalProducts = await Product.countDocuments();
 
     // Time ranges
@@ -306,6 +308,8 @@ router.get('/admin/stats', auth, async (req, res) => {
       { $project: { "user.password": 0 } }
     ]);
 
+    console.log(`📊 Admin stats generated for ${req.user.email}`);
+
     res.json({
       summary: {
         users: totalUsers,
@@ -325,6 +329,7 @@ router.get('/admin/stats', auth, async (req, res) => {
       }
     });
   } catch (error) {
+    console.error('❌ Admin stats error:', error);
     res.status(500).json({ message: 'Server error', error: error.message });
   }
 });

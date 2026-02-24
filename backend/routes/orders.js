@@ -260,6 +260,10 @@ router.put('/:id/status', auth, async (req, res) => {
     }
 
     // Check if user is the seller of the product
+    if (!order.productId) {
+      return res.status(404).json({ message: 'Associated product not found' });
+    }
+
     if (order.productId.sellerId.toString() !== req.user._id.toString()) {
       return res.status(403).json({ message: 'Not authorized' });
     }
@@ -315,8 +319,8 @@ router.get('/:id', auth, async (req, res) => {
     }
 
     // Check if user is buyer or seller
-    const isBuyer = order.buyerId._id.toString() === req.user._id.toString();
-    const isSeller = order.productId.sellerId && order.productId.sellerId.toString() === req.user._id.toString();
+    const isBuyer = order.buyerId?._id?.toString() === req.user._id.toString();
+    const isSeller = order.productId?.sellerId && order.productId.sellerId.toString() === req.user._id.toString();
 
     if (!isBuyer && !isSeller) {
       return res.status(403).json({ message: 'Not authorized' });
